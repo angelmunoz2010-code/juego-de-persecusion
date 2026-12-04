@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const COLORS = { delivery: 0x53e8d0, collect: 0xffb451, survival: 0xc18cff };
+const COLORS = { delivery: 0x53e8d0, collect: 0xffb451, survival: 0xc18cff, drift: 0xff5e9c, timeTrial: 0x63a9ff };
 
 function marker(scene, position, color, radius = 2) {
   const group = new THREE.Group();
@@ -46,17 +46,42 @@ export class MissionSystem {
         const caseMesh = new THREE.Mesh(new THREE.BoxGeometry(.9, .65, .65), new THREE.MeshStandardMaterial({ color: 0x9b692f, metalness: .55, roughness: .36 }));
         caseMesh.position.y = .65; packageGroup.add(caseMesh); this.packages.push(packageGroup);
       }
+    } else if (type === 'drift') {
+      const center = randomPoint();
+      this.active = { type, center, time: 70, reward: 1800, target: 850 };
+      this.markers.push(marker(this.scene, center, COLORS.drift, 11));
+    } else if (type === 'timeTrial') {
+      const checkpoints = [];
+      for (let i = 0; i < 5; i++) checkpoints.push(randomPoint());
+      if (checkpoints[0].distanceTo(playerPosition) < 30) checkpoints[0].x += 160;
+      this.active = { type, checkpoints, checkpoint: 0, time: 75, reward: 1200 };
+      this.markers.push(marker(this.scene, checkpoints[0], COLORS.timeTrial, 3));
     } else {
       this.active = { type, time: 60, reward: 1700, phase: 'survive' };
     }
     return this.active;
   }
 
-  update(dt, player, wanted) {
+  update(dt, player, wanted, driftStatus) {
     if (!this.active) return null;
     const mission = this.active; this.clock += dt;
     if (mission.type === 'survival' && wanted.heat < 3) wanted.addHeat(3 - wanted.heat);
     if (mission.type !== 'survival') mission.time -= dt;
+    if (mission.type === 'drift' && player.mesh.position.distanceTo(mission.center) < 30 && driftStatus && driftStatus.active) {
+      mission.progress = (mission.progress || 0) + driftStatus.earned;
+      if (mission.progress >= mission.target) return this.finish(mission.reward, 'Zona de Drift completada');
+    }
+    if (mission.type === 'timeTrial') {
+      const checkpoint = mission.checkpoints[mission.checkpoint];
+      if (driftStatus && driftStatus.active && player.mesh.position.distanceTo(checkpoint) < 8) {
+        mission.checkpoint++;
+        mission.time += 8;
+        mission.reward += 250;
+        this.scene.remove(this.markers.pop());
+        if (mission.checkpoint >= mission.checkpoints.length) return this.finish(mission.reward, 'Contrarreloj completada');
+        this.markers.push(marker(this.scene, mission.checkpoints[mission.checkpoint], COLORS.timeTrial, 3));
+      }
+    }
     if (mission.type === 'delivery') {
       const destination = mission.phase === 'pickup' ? mission.from : mission.to;
       if (player.mesh.position.distanceTo(destination) < 7) {
@@ -88,6 +113,8 @@ export class MissionSystem {
     const m = this.active;
     if (m.type === 'delivery') return { title: 'Entrega ilegal', info: `${m.phase === 'pickup' ? 'Ve al punto de recogida' : 'Lleva el paquete al destino'} · ${Math.ceil(m.time)} s`, active: true };
     if (m.type === 'collect') return { title: 'Recolecta paquetes', info: `${m.found}/5 maletines · ${Math.ceil(m.time)} s`, active: true };
+    if (m.type === 'drift') return { title: 'Zona de Drift', info: `${Math.floor(m.progress || 0)}/${m.target} puntos · ${Math.ceil(m.time)} s`, active: true };
+    if (m.type === 'timeTrial') return { title: 'Contrarreloj', info: `Checkpoint ${m.checkpoint + 1}/${m.checkpoints.length} · derrapa · ${Math.ceil(m.time)} s`, active: true };
     return { title: 'Escape extremo', info: `${Math.max(0, Math.ceil(m.time - this.clock))} s · Mantén 3 estrellas`, active: true };
   }
 
@@ -97,6 +124,8 @@ export class MissionSystem {
       const target = this.active.phase === 'pickup' ? this.active.from : this.active.to;
       return [{ position: target, color: COLORS.delivery }];
     }
+    if (this.active.type === 'drift') return [{ position: this.active.center, color: COLORS.drift }];
+    if (this.active.type === 'timeTrial') return [{ position: this.active.checkpoints[this.active.checkpoint], color: COLORS.timeTrial }];
     return this.packages.map(object => ({ position: object.position, color: COLORS.collect }));
   }
 }
