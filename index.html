@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10151d">
+  <title>Neon Getaway — persecución urbana</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="game">
+    <div id="viewport" aria-label="Mundo 3D del juego"></div>
+    <section class="hud" aria-label="Estado del jugador">
+      <div class="topline">
+        <div class="brand"><span class="brand-mark">NG</span><span>NEON <b>GETAWAY</b></span></div>
+        <div class="wanted"><span class="label">BÚSQUEDA</span><div id="stars" aria-label="Nivel de búsqueda">☆☆☆☆☆</div></div>
+        <div class="money"><span class="label">EFECTIVO</span><strong id="money">$0</strong></div>
+      </div>
+      <div class="bottomline">
+        <div class="vehicle-panel">
+          <div class="meter-row"><span>CARROCERÍA</span><div class="meter"><i id="healthFill"></i></div><b id="healthText">100%</b></div>
+          <div class="meter-row"><span>NITRO</span><div class="meter nitro-meter"><i id="nitroFill"></i></div><b id="speedText">0 km/h</b></div>
+          <div class="hint">WASD / ↑↓←→ conducir <span>•</span> ESPACIO derrape <span>•</span> SHIFT nitro <span>•</span> C cámara <span>•</span> M taller</div>
+        </div>
+        <div class="mission-card"><span class="label">OBJETIVO ACTUAL</span><strong id="missionTitle">Elige una misión</strong><span id="missionInfo">Encuentra un marcador para comenzar.</span><div class="mission-actions"><button data-mission="delivery">ENTREGA</button><button data-mission="collect">PAQUETES</button><button data-mission="survival">ESCAPE</button></div></div>
+        <canvas id="minimap" width="180" height="180" aria-label="Minimapa"></canvas>
+      </div>
+      <div id="toast" role="status"></div>
+      <div class="crosshair">+</div>
+      <div id="workshop" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="workshopTitle">
+        <div class="workshop-card">
+          <button id="closeWorkshop" class="close" aria-label="Cerrar taller">×</button>
+          <span class="label">GARAGE / SERVICIO EXPRESS</span><h2 id="workshopTitle">Taller clandestino</h2>
+          <p>Invierte tus ganancias para mantenerte un paso por delante.</p>
+          <div id="upgradeList" class="upgrade-list"></div>
+          <div class="shop-actions"><button id="repairButton">REPARAR · $350</button><button id="bribeButton">PINTURA / SOBORNO · $800</button></div>
+          <small>Atajo: M · Esc para cerrar</small>
+        </div>
+      </div>
+      <div id="startScreen" class="modal">
+        <div class="start-card">
+          <span class="label">CIUDAD ABIERTA · PERSECUCIÓN ARCADE</span>
+          <h1>NEON<br><em>GETAWAY</em></h1>
+          <p>La ciudad es tuya. Las patrullas ya están en camino.</p>
+          <button id="startButton">ARRANCAR MOTOR</button>
+          <small>Usa un servidor local (por ejemplo, Live Server) para cargar los módulos.</small>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
